@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.0'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://libraries.minecraft.net/' }
+}
+
+dependencies {
+    implementation 'net.bytebuddy:byte-buddy:1.14.12'
+    compileOnly 'com.mojang:authlib:4.0.43'
+}
+
+shadowJar {
+    // 不要なライブラリが混ざるのを防ぐ設定
+    archiveClassifier.set('all')
+    relocate 'net.bytebuddy', 'me.gomadare.auth.shadow.bytebuddy'
+}
+
+jar {
+    manifest {
+        attributes(
+                'Premain-Class': 'me.gomadare.auth.DraslAgent', // Agentの入り口を指定
+                'Can-Retransform-Classes': 'true'
+        )
+    }
+}
